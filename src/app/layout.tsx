@@ -14,9 +14,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className={cn("min-h-screen bg-background font-body antialiased")}>
-      {children}
-      <Toaster />
-    </div>
+    <html lang="en" suppressHydrationWarning>
+      <body className={cn("min-h-screen bg-background font-body antialiased")}>
+        {children}
+        <Toaster />
+      </body>
+    </html>
   );
 }
