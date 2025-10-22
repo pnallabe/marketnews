@@ -11,9 +11,10 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { generateMarketRecapAction, generateLookingForwardStatementAction } from '@/app/actions';
+import { generateMarketRecapAction, generateLookingForwardStatementAction, summarizeNewsAction } from '@/app/actions';
 import type { Index, NewsArticle, Stock } from '@/lib/types';
 import { Icons } from '../icons';
+import type { AnalyzeMarketSentimentOutput } from '@/ai/flows/analyze-market-sentiment';
 
 type AiReportsProps = {
   marketData: {
@@ -22,13 +23,16 @@ type AiReportsProps = {
     topLosers: Stock[];
     newsArticles: NewsArticle[];
   };
+  sentiment: AnalyzeMarketSentimentOutput | null;
 };
 
-export function AiReports({ marketData }: AiReportsProps) {
+export function AiReports({ marketData, sentiment }: AiReportsProps) {
   const [recap, setRecap] = useState<string | null>(null);
   const [outlook, setOutlook] = useState<string | null>(null);
+  const [newsSummary, setNewsSummary] = useState<string | null>(null);
   const [loadingRecap, setLoadingRecap] = useState(true);
   const [loadingOutlook, setLoadingOutlook] = useState(true);
+  const [loadingNewsSummary, setLoadingNewsSummary] = useState(true);
   const { toast } = useToast();
 
   const stockDataString = useMemo(() => {
@@ -38,17 +42,29 @@ export function AiReports({ marketData }: AiReportsProps) {
     return `${indicesStr}\n\n${gainersStr}\n\n${losersStr}`;
   }, [marketData]);
 
-  const newsArticlesString = useMemo(() => {
-    return marketData.newsArticles.map(a => `- ${a.title}`).join('\n');
-  }, [marketData.newsArticles]);
+  useEffect(() => {
+    const getNewsSummary = async () => {
+      setLoadingNewsSummary(true);
+      const result = await summarizeNewsAction({ articles: marketData.newsArticles.map(a => a.title) });
+      if (result.success && result.data) {
+        setNewsSummary(result.data.summary);
+      } else {
+        toast({ variant: 'destructive', title: 'News Summary Error', description: result.error });
+      }
+      setLoadingNewsSummary(false);
+    };
+    getNewsSummary();
+  }, [marketData.newsArticles, toast]);
 
   useEffect(() => {
+    if (!sentiment || !newsSummary) return;
+
     const getRecap = async () => {
       setLoadingRecap(true);
       const input = {
         stockData: stockDataString,
-        marketSentiment: 'Data not available for this demo.', // Or could fetch from MarketSentiment component
-        newsArticles: newsArticlesString,
+        marketSentiment: `${sentiment.sentiment}: ${sentiment.summary}`,
+        newsSummary: newsSummary,
       };
 
       const result = await generateMarketRecapAction(input);
@@ -61,7 +77,7 @@ export function AiReports({ marketData }: AiReportsProps) {
     };
 
     getRecap();
-  }, [stockDataString, newsArticlesString, toast]);
+  }, [stockDataString, newsSummary, sentiment, toast]);
   
   useEffect(() => {
     if (!recap) return;
@@ -119,10 +135,10 @@ export function AiReports({ marketData }: AiReportsProps) {
             <TabsTrigger value="outlook">Looking Forward</TabsTrigger>
           </TabsList>
           <TabsContent value="recap" className="pt-4">
-            <ReportContent loading={loadingRecap} content={recap} />
+            <ReportContent loading={loadingRecap || loadingNewsSummary} content={recap} />
           </TabsContent>
           <TabsContent value="outlook" className="pt-4">
-            <ReportContent loading={loadingOutlook} content={outlook} />
+            <ReportContent loading={loadingOutlook || loadingRecap} content={outlook} />
           </TabsContent>
         </Tabs>
       </CardContent>

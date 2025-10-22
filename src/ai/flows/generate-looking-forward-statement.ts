@@ -38,15 +38,25 @@ const prompt = ai.definePrompt({
   name: 'generateLookingForwardStatementPrompt',
   input: {schema: GenerateLookingForwardStatementInputSchema},
   output: {schema: GenerateLookingForwardStatementOutputSchema},
-  prompt: `You are an expert financial analyst providing a looking forward statement based on the current market conditions and top news.
+  prompt: `You are an expert financial strategist. Your task is to provide a 'looking forward' statement that outlines the potential market trajectory.
 
-Market Summary: {{{marketSummary}}}
+Use the provided market summary and top news to identify key trends, risks, and opportunities. Your statement should be forward-looking and provide a strategic perspective for investors.
 
-Top News:
-{{#each topNews}}- {{{this}}}
+**Market Summary:**
+{{{marketSummary}}}
+
+**Top News:**
+{{#each topNews}}
+- {{{this}}}
 {{/each}}
 
-Looking Forward Statement:`,
+**Instructions:**
+- Synthesize the information to create a strategic outlook.
+- Highlight potential catalysts or inhibitors for market performance.
+- Avoid simply restating the news. Provide an analytical perspective on what may happen next.
+- The statement should be concise, clear, and actionable for an investor.
+
+**Looking Forward Statement:**`,
 });
 
 const generateLookingForwardStatementFlow = ai.defineFlow(

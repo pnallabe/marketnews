@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { Header } from "@/components/dashboard/header";
 import { MarketOverview } from "@/components/dashboard/market-overview";
 import { TopMovers } from "@/components/dashboard/top-movers";
@@ -11,8 +14,13 @@ import {
   newsArticles,
   newsHeadlines,
 } from "@/lib/data";
+import type { AnalyzeMarketSentimentOutput } from "@/ai/flows/analyze-market-sentiment";
+import Loading from "./loading";
 
 export default function Home() {
+  const [sentiment, setSentiment] = useState<AnalyzeMarketSentimentOutput | null>(null);
+  const [loadingSentiment, setLoadingSentiment] = useState(true);
+
   const marketData = {
     indices,
     topGainers,
@@ -27,6 +35,13 @@ export default function Home() {
     newsArticles: articlesData,
     newsHeadlines: headlinesData,
   } = marketData;
+
+  // Since sentiment is used by both MarketSentiment and AiReports, we lift the state up to the page component.
+  // This is a simplified approach for this demo. In a real app, you might use a more robust state management solution.
+  
+  if (loadingSentiment && sentiment === null) {
+     // initial load
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -43,11 +58,13 @@ export default function Home() {
               topLosers={losersData}
               indicesPerformance={indicesData}
               newsHeadlines={headlinesData}
+              onSentimentLoaded={setSentiment}
+              onLoadingStateChange={setLoadingSentiment}
             />
             <NewsFeed articles={articlesData} />
           </div>
         </div>
-        <AiReports marketData={marketData} />
+        { loadingSentiment ? <Loading /> : <AiReports marketData={marketData} sentiment={sentiment} /> }
       </main>
     </div>
   );

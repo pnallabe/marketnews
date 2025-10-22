@@ -42,35 +42,37 @@ const prompt = ai.definePrompt({
   name: 'analyzeMarketSentimentPrompt',
   input: {schema: AnalyzeMarketSentimentInputSchema},
   output: {schema: AnalyzeMarketSentimentOutputSchema},
-  prompt: `You are an expert financial analyst. Analyze the following market data and news to determine the overall market sentiment (bullish, bearish, or neutral).
+  prompt: `You are an expert financial analyst. Your task is to analyze the provided market data and determine the overall sentiment.
 
-Top Gainers:
+Analyze the following data points:
+- **Top Gainers & Losers:** Look at the magnitude of gains vs. losses. Are the gains concentrated in a specific sector?
+- **Indices Performance:** Are major indices like the Dow Jones, S&P 500, and Nasdaq aligned, or is there divergence?
+- **News Headlines:** What is the tone of the news? Is it positive, negative, or mixed? Are there any major geopolitical or economic events?
+
+**Market Data:**
+- **Top Gainers:**
 {{#each topGainers}}
-- {{ticker}}: {{changePercent}}%
+  - {{ticker}}: {{changePercent}}%
 {{/each}}
 
-Top Losers:
+- **Top Losers:**
 {{#each topLosers}}
-- {{ticker}}: {{changePercent}}%
+  - {{ticker}}: {{changePercent}}%
 {{/each}}
 
-Indices Performance:
+- **Indices Performance:**
 {{#each indicesPerformance}}
-- {{index}}: {{changePercent}}%
+  - {{index}}: {{changePercent}}%
 {{/each}}
 
-News Headlines:
+- **News Headlines:**
 {{#each newsHeadlines}}
-- {{this}}
+  - {{this}}
 {{/each}}
 
-Based on this information, what is the overall market sentiment? Provide a brief summary explaining your reasoning.
-
-Output in JSON format:
-{
-  "sentiment": "(bullish|bearish|neutral)",
-  "summary": "summary of the market sentiment"
-}`,
+**Analysis:**
+Based on your analysis, determine the market sentiment (bullish, bearish, or neutral) and provide a concise summary of your reasoning. The summary should be a well-structured paragraph that synthesizes the information, not just a list of observations.
+`,
 });
 
 const analyzeMarketSentimentFlow = ai.defineFlow(

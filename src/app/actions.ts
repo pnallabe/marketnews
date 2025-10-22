@@ -12,6 +12,10 @@ import {
   generateLookingForwardStatement,
   type GenerateLookingForwardStatementInput,
 } from '@/ai/flows/generate-looking-forward-statement';
+import { 
+  summarizeNews, 
+  type SummarizeNewsInput 
+} from '@/ai/flows/summarize-news';
 
 export async function analyzeMarketSentimentAction(input: AnalyzeMarketSentimentInput) {
   try {
@@ -41,4 +45,14 @@ export async function generateLookingForwardStatementAction(input: GenerateLooki
         console.error(error);
         return { success: false, error: 'Failed to generate looking forward statement.' };
     }
+}
+
+export async function summarizeNewsAction(input: SummarizeNewsInput) {
+  try {
+    const result = await summarizeNews(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to summarize news.' };
+  }
 }

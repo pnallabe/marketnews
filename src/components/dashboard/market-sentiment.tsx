@@ -20,6 +20,8 @@ type MarketSentimentProps = {
   topLosers: Stock[];
   indicesPerformance: Index[];
   newsHeadlines: string[];
+  onSentimentLoaded: (sentiment: AnalyzeMarketSentimentOutput | null) => void;
+  onLoadingStateChange: (loading: boolean) => void;
 };
 
 export function MarketSentiment({
@@ -27,6 +29,8 @@ export function MarketSentiment({
   topLosers,
   indicesPerformance,
   newsHeadlines,
+  onSentimentLoaded,
+  onLoadingStateChange,
 }: MarketSentimentProps) {
   const [sentiment, setSentiment] =
     useState<AnalyzeMarketSentimentOutput | null>(null);
@@ -36,6 +40,7 @@ export function MarketSentiment({
   useEffect(() => {
     const getSentiment = async () => {
       setLoading(true);
+      onLoadingStateChange(true);
       const input = {
         topGainers: topGainers.map((s) => ({
           ticker: s.ticker,
@@ -56,18 +61,21 @@ export function MarketSentiment({
 
       if (result.success && result.data) {
         setSentiment(result.data);
+        onSentimentLoaded(result.data);
       } else {
         toast({
           variant: "destructive",
           title: "Error",
           description: result.error,
         });
+        onSentimentLoaded(null);
       }
       setLoading(false);
+      onLoadingStateChange(false);
     };
 
     getSentiment();
-  }, [topGainers, topLosers, indicesPerformance, newsHeadlines, toast]);
+  }, [topGainers, topLosers, indicesPerformance, newsHeadlines, toast, onSentimentLoaded, onLoadingStateChange]);
 
   const SentimentIcon = ({
     sentiment,
